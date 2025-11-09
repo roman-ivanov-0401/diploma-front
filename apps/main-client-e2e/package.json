@@ -1,0 +1,10 @@
+{
+  "name": "@diploma-frontend/main-client-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "@diploma-frontend/main-client"
+    ]
+  }
+}
