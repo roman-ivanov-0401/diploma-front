@@ -1,0 +1,13 @@
+{
+  "name": "@diploma-frontend/admin-client",
+  "version": "0.0.1",
+  "private": true,
+  "dependencies": {
+    "next": "~15.2.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "scripts": {
+    "build.docker.admin": "nx build admin-client"
+  }
+}

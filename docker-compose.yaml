@@ -1,0 +1,26 @@
+services:
+  admin-client:
+    build:
+      context: .
+      dockerfile: apps/admin-client/Dockerfile
+      args:
+        - EXPOSE_PORT=${ADMIN_PROD_PORT}
+    environment:
+      - PORT=${ADMIN_PROD_PORT}
+    env_file:
+      - './.env'
+    ports:
+      - ${ADMIN_PROD_PORT}:${ADMIN_PROD_PORT}
+
+  main-client:
+    build:
+      context: .
+      dockerfile: apps/main-client/Dockerfile
+      args:
+        - EXPOSE_PORT=${MAIN_PROD_PORT}
+    environment:
+      - PORT=${MAIN_PROD_PORT}
+    env_file:
+      - './.env'
+    ports:
+      - ${MAIN_PROD_PORT}:${MAIN_PROD_PORT}

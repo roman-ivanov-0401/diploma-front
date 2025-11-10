@@ -8,6 +8,12 @@
     },
     {
       "path": "./apps/main-client"
+    },
+    {
+      "path": "./apps/admin-client-e2e"
+    },
+    {
+      "path": "./apps/admin-client"
     }
   ]
 }

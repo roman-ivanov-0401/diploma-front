@@ -2,7 +2,10 @@
   "name": "@diploma-frontend/source",
   "version": "0.0.0",
   "license": "MIT",
-  "scripts": {},
+  "scripts": {
+    "build.docker.main": "nx build main-client",
+    "build.docker.admin": "nx build admin-client"
+  },
   "private": true,
   "dependencies": {
     "next": "~15.2.4",
@@ -19,7 +22,7 @@
     "@nx/eslint-plugin": "22.0.2",
     "@nx/jest": "22.0.2",
     "@nx/js": "22.0.2",
-    "@nx/next": "22.0.2",
+    "@nx/next": "^22.0.2",
     "@nx/playwright": "22.0.2",
     "@nx/workspace": "22.0.2",
     "@playwright/test": "^1.36.0",
