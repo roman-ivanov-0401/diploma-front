@@ -8,12 +8,10 @@ on:
 jobs:
   build_and_deploy:
     runs-on: ubuntu-22.04
-	  steps:
+    steps:
       - name: Checkout code
         uses: actions/checkout@v4
-
-			- name: Build Docker images
-			  run: docker compose build
-
-			- name: Restart services
-			  run: docker compose up -d
+      - name: Build Docker images
+        run: docker compose build
+      - name: Restart services
+        run: docker compose up -d
