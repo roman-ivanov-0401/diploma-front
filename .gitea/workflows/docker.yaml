@@ -11,6 +11,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Copy .env
+        run: ./.env ./.env
+
       - name: Build Docker images
         run: docker compose build
       - name: Restart services
