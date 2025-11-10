@@ -6,5 +6,5 @@ export default function Index() {
    *
    * Note: The corresponding styles are in the ./index.scss file.
    */
-  return <div className={styles.page}>ADMIN-CLIENT</div>;
+  return <div className={styles.page}>ADMIN-CLIENT 123</div>;
 }

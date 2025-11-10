@@ -1,4 +1,4 @@
-name: for docker
+name: Deploy on develop
 
 on:
   push:
