@@ -1,0 +1,9 @@
+@use '../theme/variables.scss';
+
+.root-layout {
+	// background-color: black;
+}
+
+.content {
+	padding-top: variables.$page-top-offset;
+}

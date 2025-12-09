@@ -1,0 +1,5 @@
+@use '../theme/variables.scss';
+
+.content {
+	padding-top: variables.$page-top-offset;
+}

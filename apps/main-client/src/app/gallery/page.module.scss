@@ -1,0 +1,5 @@
+@use '../../theme/variables.scss';
+
+.page {
+	padding: 16px variables.$page-padding 0px !important;
+}

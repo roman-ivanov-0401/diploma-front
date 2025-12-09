@@ -1,0 +1,10 @@
+@use '../../theme/variables.scss';
+
+.layout {
+	height: calc(100dvh - variables.$page-top-offset);
+	background-color: var(--ant-color-bg-base) !important;
+}
+
+.menu {
+	background-color: var(--ant-color-bg-base) !important;
+}

@@ -52,3 +52,5 @@ test-output
 # my
 .env
 generated/*
+vite.config.*.timestamp*
+vitest.config.*.timestamp*

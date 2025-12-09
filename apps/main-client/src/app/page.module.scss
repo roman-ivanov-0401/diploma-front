@@ -1,2 +1,98 @@
+@use '../theme/variables.scss';
+
 .page {
+	min-height: calc(100dvh - variables.$page-top-offset);
+	position: relative;
+	overflow: hidden;
+}
+
+.blob {
+	position: absolute;
+	border-radius: 50%;
+	filter: blur(120px);
+	opacity: 0.7;
+}
+
+.blob1 {
+	width: 1800px;
+	height: 1800px;
+	background: radial-gradient(circle, #ff4f54 0%, transparent 70%);
+	right: -800px;
+	top: -1000px;
+}
+
+.blob2 {
+	width: 1400px;
+	height: 1400px;
+	background: radial-gradient(circle, #54aaff 0%, transparent 70%);
+	left: -700px;
+	top: -600px;
+}
+
+.blob3 {
+	width: 900px;
+	height: 900px;
+	background: radial-gradient(circle, #5e4fff 0%, transparent 70%);
+	left: calc(50% - 800px);
+	top: -500px;
+}
+
+.blob4 {
+	width: 900px;
+	height: 900px;
+	background: radial-gradient(circle, #f080e8 0%, transparent 70%);
+	left: calc(50% - 225px);
+	top: -550px;
+}
+
+.blob5 {
+	width: 1600px;
+	height: 1600px;
+	background: radial-gradient(circle, #4de2a2 0%, transparent 70%);
+	// left: calc(50% - 225px);
+	right: 0;
+	top: 750px;
+}
+
+.order-button {
+	padding: 16px 32px !important;
+	height: 48px !important;
+	font-size: 18px !important;
+}
+
+.main-title {
+	font-size: 64px !important;
+	margin-top: 0px !important;
+
+	&-top {
+		font-size: 104px !important;
+	}
+}
+
+.left-card,
+.right-card {
+	width: 60vw;
+	height: 400px;
+	position: relative;
+
+	&__body {
+		padding: 4px !important;
+	}
+
+	&__image-wrapper img {
+		width: 30vw !important;
+		height: 390px !important;
+		border-radius: 8px;
+		object-fit: cover;
+	}
+}
+
+.left-card {
+	align-self: start;
+	left: 7vw;
+}
+
+.right-card {
+	align-self: end;
+	right: 7vw;
 }

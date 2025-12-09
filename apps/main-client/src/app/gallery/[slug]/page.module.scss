@@ -1,0 +1,40 @@
+@use '../../../theme/variables.scss';
+
+.page {
+	min-height: calc(100dvh - variables.$page-top-offset);
+	margin-bottom: 16px;
+}
+
+.left-section {
+	flex-basis: 33%;
+	padding: 16px 0px 16px 16px;
+}
+
+.right-section {
+	flex-basis: 66%;
+
+	padding: 16px 16px 16px 0 !important;
+}
+
+.review-card {
+	&__body {
+		padding: 8px !important;
+		position: relative;
+	}
+
+	&__rate {
+		position: absolute;
+		right: 16px;
+		top: 16px;
+	}
+
+	&__start-icon {
+		position: relative;
+		top: 1px;
+	}
+}
+
+.image {
+	object-fit: cover;
+	height: 100% !important;
+}

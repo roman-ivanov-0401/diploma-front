@@ -1,0 +1,31 @@
+.order-card {
+	position: relative;
+
+	&__actions {
+		position: absolute;
+		right: 8px;
+		top: 8px;
+		z-index: 2;
+	}
+
+	&__image-wrapper img {
+		border-radius: 16px;
+		max-height: 200px;
+		object-fit: cover;
+	}
+
+	&__container {
+		cursor: pointer;
+		transition: 0.3s ease box-shadow;
+
+		&:hover {
+			box-shadow: 0 0 8px rgba(0, 0, 0, 0.15);
+		}
+
+		&_dark {
+			&:hover {
+				box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+			}
+		}
+	}
+}

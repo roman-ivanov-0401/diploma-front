@@ -1,0 +1,10 @@
+.container {
+	height: 100dvh;
+}
+
+.card {
+	&__root {
+		max-width: 700px;
+		width: calc(100vw - 32px);
+	}
+}
