@@ -10,11 +10,9 @@ import { Button, Card, Flex, Image } from 'antd';
 import PodsWebp from './pods.webp';
 import PrinterJpg from './printer.jpg';
 import { ShopOutlined } from '@ant-design/icons';
-import { useAuthStore } from '../auth/model/store';
 import { useRouter } from 'next/navigation';
 
 function Page(): ReactNode {
-	const token = useAuthStore((state) => state.accessToken);
 	const router = useRouter();
 
 	return (

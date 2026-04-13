@@ -3,7 +3,7 @@
 import { ReactNode, useEffect, useState } from 'react';
 
 import styles from './page.module.scss';
-import { Col, Flex, Row, Tree, TreeDataNode, Image } from 'antd';
+import { Col, Flex, Row, Tree, TreeDataNode } from 'antd';
 import { DownOutlined } from '@ant-design/icons';
 import Title from 'antd/es/typography/Title';
 import { Service, ServiceCard } from '@libs/shared';
@@ -94,8 +94,8 @@ type Resp = {
 };
 
 function Page(): ReactNode {
-	const [response, setResponse] = useState<Resp>();
-	const [categories, setCategories] = useState<TreeDataNode[]>([]);
+	const [, setResponse] = useState<Resp>();
+	const [, setCategories] = useState<TreeDataNode[]>([]);
 
 	const router = useRouter();
 

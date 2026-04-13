@@ -40,28 +40,28 @@ const options: DefaultOptionType[] = [
 	},
 ];
 
-const statuses: DefaultOptionType[] = [
-	{
-		label: 'В обработке',
-		value: '1',
-	},
-	{
-		label: 'На уточнении',
-		value: '2',
-	},
-	{
-		label: 'В процессе',
-		value: '3',
-	},
-	{
-		label: 'Ожидает',
-		value: '4',
-	},
-	{
-		label: 'Завершен',
-		value: '5',
-	},
-];
+// const statuses: DefaultOptionType[] = [
+// 	{
+// 		label: 'В обработке',
+// 		value: '1',
+// 	},
+// 	{
+// 		label: 'На уточнении',
+// 		value: '2',
+// 	},
+// 	{
+// 		label: 'В процессе',
+// 		value: '3',
+// 	},
+// 	{
+// 		label: 'Ожидает',
+// 		value: '4',
+// 	},
+// 	{
+// 		label: 'Завершен',
+// 		value: '5',
+// 	},
+// ];
 
 export const AddEditOrderModal = (props: AddEditOrderModalProps) => {
 	const { onCancel, onConfirm, open, selectedOrder } = props;

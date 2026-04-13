@@ -1,6 +1,6 @@
 'use client';
 
-import { DeleteOutlined, EditOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons';
+import { DeleteOutlined, EyeOutlined } from '@ant-design/icons';
 import { Button, Flex, Table } from 'antd';
 import { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
@@ -71,10 +71,6 @@ const Page = () => {
 
 	const handleDeleteModalConfirm = () => {
 		setIsDeleteModalShown(true);
-	};
-
-	const handleAddButtonClick = () => {
-		setIsAddEditFormShown(true);
 	};
 
 	const handleEditButtonClick = (user: UserRow) => {

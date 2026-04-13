@@ -1,5 +1,5 @@
 'use client';
-import { Filter, Order, OrderCard, SearchAndFiltersWidget } from '@libs/shared';
+import { Order, OrderCard, SearchAndFiltersWidget } from '@libs/shared';
 import { Col, Flex, Row } from 'antd';
 import { ReactNode, useEffect, useState } from 'react';
 
@@ -8,20 +8,20 @@ import { useThemeStore } from '../../theme';
 import styles from './page.module.scss';
 import { useRouter } from 'next/navigation';
 
-const filters: Filter[] = [
-	{
-		name: 'test filter',
-		type: 'number',
-	},
-	{
-		name: 'test filter2',
-		type: 'string',
-	},
-	{
-		name: 'test filter3',
-		type: 'select',
-	},
-];
+// const filters: Filter[] = [
+// 	{
+// 		name: 'test filter',
+// 		type: 'number',
+// 	},
+// 	{
+// 		name: 'test filter2',
+// 		type: 'string',
+// 	},
+// 	{
+// 		name: 'test filter3',
+// 		type: 'select',
+// 	},
+// ];
 
 const images = [
 	'/mock3d1.webp',
@@ -57,7 +57,7 @@ type Resp = {
 function Page(): ReactNode {
 	const { darkMode } = useThemeStore();
 
-	const [response, setResponse] = useState<Resp>();
+	const [, setResponse] = useState<Resp>();
 	const [ordersState, setOrdersState] = useState<Order[]>(orders);
 
 	const router = useRouter();

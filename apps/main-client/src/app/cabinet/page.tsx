@@ -79,7 +79,7 @@ type Resp = {
 function Page(): ReactNode {
 	const { darkMode } = useThemeStore();
 
-	const [response, setResponse] = useState<Resp>();
+	const [, setResponse] = useState<Resp>();
 
 	useEffect(() => {
 		(async () => {

@@ -1,29 +1,28 @@
-import { Button, Flex, Form, Input } from 'antd';
+import { Flex, Form } from 'antd';
 import Title from 'antd/es/typography/Title';
 import { Filter } from '../../model/Filter.model';
-import FormItem from 'antd/es/form/FormItem';
 
 export interface IFiltersDropdownProps {
 	filters: Filter[];
 }
 
-const filtersRenders = {
-	select: (props: Filter) => (
-		<FormItem label={props.name}>
-			<Input />
-		</FormItem>
-	),
-	string: (props: Filter) => (
-		<FormItem label={props.name}>
-			<Input />
-		</FormItem>
-	),
-	number: (props: Filter) => (
-		<FormItem label={props.name}>
-			<Input />
-		</FormItem>
-	),
-};
+// const filtersRenders = {
+// 	select: (props: Filter) => (
+// 		<FormItem label={props.name}>
+// 			<Input />
+// 		</FormItem>
+// 	),
+// 	string: (props: Filter) => (
+// 		<FormItem label={props.name}>
+// 			<Input />
+// 		</FormItem>
+// 	),
+// 	number: (props: Filter) => (
+// 		<FormItem label={props.name}>
+// 			<Input />
+// 		</FormItem>
+// 	),
+// };
 
 // export const FiltersDropdown = (props: IFiltersDropdownProps) => {
 export const FiltersDropdown = () => {

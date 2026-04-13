@@ -84,8 +84,9 @@ export const D3Order = (props: D3OrderProps) => {
 					<ColorPicker showText={(color) => <span>({color.toHexString()})</span>} />
 				</FormItem>
 				<FormItem
-					name="attachments"
+					// name="attachments"
 					label="Приложения"
+					// valuePropName="fileList"
 				>
 					<Upload>
 						<Button>

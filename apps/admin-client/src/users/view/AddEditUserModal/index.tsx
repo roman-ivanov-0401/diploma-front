@@ -21,7 +21,7 @@ const deliveryPoints: DeliveryPoint[] = Array.from({ length: 4 }, (_, i) => i).m
 }));
 
 export const AddEditUserModal = (props: AddEditUserModalProps) => {
-	const { onCancel, onConfirm, open, selectedUser } = props;
+	const { onCancel, onConfirm, open } = props;
 
 	return (
 		<Modal
