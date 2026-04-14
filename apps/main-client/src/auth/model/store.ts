@@ -6,8 +6,14 @@ export const useAuthStore = create<AuthStore>()(
 	persist(
 		(set) => ({
 			accessToken: '',
-			setAccessToken: (newToken) => set((state) => ({ ...state, accessToken: newToken })),
+			user: null,
+			setAccessToken: (newToken) => set({ accessToken: newToken }),
+			setUser: (user) => set({ user }),
+			clearSession: () => set({ accessToken: '', user: null }),
 		}),
-		{ name: 'auth-store' },
+		{
+			name: 'auth-store',
+			partialize: (state) => ({ accessToken: state.accessToken }),
+		},
 	),
 );

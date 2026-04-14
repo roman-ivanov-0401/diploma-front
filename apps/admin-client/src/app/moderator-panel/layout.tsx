@@ -5,6 +5,7 @@ import { PropsWithChildren } from 'react';
 
 import styles from './layout.module.scss';
 import { useRouter } from 'next/navigation';
+import { useAuthRequired } from '../../auth/view/authRequired.hook';
 
 type MenuItem = Required<MenuProps>['items'][number];
 
@@ -37,6 +38,7 @@ const items: MenuItem[] = [
 
 const Layout = ({ children }: PropsWithChildren) => {
 	const router = useRouter();
+	useAuthRequired();
 
 	const handleMenuItemButtonClick = (path: string) => {
 		router.push('/moderator-panel' + path);
