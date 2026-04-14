@@ -10,12 +10,15 @@ import { useThemeStore } from '../../../theme';
 
 import Logo from './logo.png';
 import { useRouter } from 'next/navigation';
+import { useAuthStore } from '../../../auth/model/store';
+import { handleLogout } from '../../../auth/core';
 
 export const MainHeader = () => {
 	// temp
 	const { darkMode, toggleDarkMode } = useThemeStore();
 
 	const router = useRouter();
+	const accessToken = useAuthStore((s) => s.accessToken);
 
 	const menuItems: ItemType<MenuItemType>[] = [
 		{
@@ -74,11 +77,22 @@ export const MainHeader = () => {
 						icon={darkMode ? <MoonOutlined /> : <SunOutlined />}
 						onClick={toggleDarkMode}
 					/>
-					<Button
-						type="text"
-						shape="circle"
-						icon={<LogoutOutlined />}
-					/>
+					{accessToken ? (
+						<Button
+							type="text"
+							shape="circle"
+							icon={<LogoutOutlined />}
+							onClick={() => void handleLogout()}
+							aria-label="Выйти"
+						/>
+					) : (
+						<Button
+							type="primary"
+							onClick={() => router.push('/auth/login')}
+						>
+							Войти
+						</Button>
+					)}
 				</Flex>
 			</Flex>
 		</Header>
