@@ -23,6 +23,7 @@ export interface OrderRow {
 	layerThickness: number;
 	fillingDensity: number;
 	fillType: number;
+	fillTypeName: string;
 	speed: number;
 	color: string;
 

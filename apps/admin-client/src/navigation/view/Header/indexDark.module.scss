@@ -7,6 +7,47 @@
 	z-index: 3;
 }
 
+.headerRow {
+	width: 100%;
+	min-width: 0;
+}
+
+.headerActions {
+	flex: 1;
+	min-width: 0;
+	justify-content: flex-end;
+}
+
+.desktopNav {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1;
+	min-width: 0;
+	justify-content: flex-end;
+}
+
+.burgerToggle {
+	display: none;
+}
+
 .logo {
 	cursor: pointer;
+}
+
+@media (max-width: 991px) {
+	.desktopNav {
+		display: none;
+	}
+
+	.burgerToggle {
+		display: inline-flex;
+	}
+
+	.logo :global(.ant-image-img) {
+		width: 88px !important;
+		height: auto !important;
+		max-height: 44px;
+		object-fit: contain;
+	}
 }

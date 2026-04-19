@@ -2,8 +2,9 @@
 
 import { useRouter } from 'next/navigation';
 import { handleNoAccountButtonClick } from '../../../navigation/core';
-import { AuthWidgetLoginForm, LoginForm } from '@libs/shared';
-import { handleLoginFormSubmit } from '../../../auth/core';
+import type { LoginForm } from '@libs/shared/auth-forms';
+import { AuthWidgetLoginForm } from '@libs/shared';
+import { handleLoginFormSubmit } from '../../../auth/credentialFormHandlers';
 
 const LoginPage = () => {
 	const router = useRouter();

@@ -1,101 +1,106 @@
 'use client';
 
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Flex, Table } from 'antd';
+import { Button, Flex, Table, message } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ConfirmDeleteModal } from '../../../flow';
 import { DeviceForm, DeviceRow } from '../../../devices/model';
 import { AddEditDeviceModal } from '../../../devices';
+import { moderatorCreate, moderatorDelete, moderatorList, moderatorPatch, type ModeratorResource } from '@libs/shared';
+import { useAuthStore } from '../../../auth/model/store';
 
-const realDevices = [
-	'Apple iPhone 15 Pro',
-	'Apple MacBook Air 13',
-	'Apple MacBook Pro 14',
-	'ASUS ROG Strix Scar 17',
-	'Lenovo Legion 5 / Legion Pro 5',
-	'Sony WH‑1000XM5',
-	'Apple AirPods Pro',
-	'Samsung Galaxy Buds2 Pro',
-	'Aurian Storm 2',
-	'Noble Audio Khan',
-];
-
-function generateRandomString(length: number) {
-	const characters = '0123456789';
-	let result = '';
-	for (let i = 0; i < length; i++) {
-		result += characters.charAt(Math.floor(Math.random() * characters.length));
-	}
-	return Number(result);
-}
-
-const dataSource: DeviceRow[] = Array.from({ length: 40 }, (_, i) => i).map((index) => ({
-	id: generateRandomString(10),
-	name: realDevices[index % realDevices.length],
-}));
+const RESOURCE: ModeratorResource = 'devices';
 
 const Page = () => {
-	const [isAddEditFormShown, setIsAddEditFormShown] = useState<boolean>(false);
-	const [isDeleteModalShown, setIsDeleteModalShown] = useState<boolean>(false);
-	const [selectedDevice, setSelectedDevice] = useState<DeviceRow>();
+	const accessToken = useAuthStore((s) => s.accessToken);
+	const [rows, setRows] = useState<DeviceRow[]>([]);
+	const [loading, setLoading] = useState(false);
+	const [isAddEditFormShown, setIsAddEditFormShown] = useState(false);
+	const [isDeleteModalShown, setIsDeleteModalShown] = useState(false);
+	const [selected, setSelected] = useState<DeviceRow>();
+	const [deleteTarget, setDeleteTarget] = useState<DeviceRow>();
+
+	const load = useCallback(async () => {
+		if (!accessToken) {
+			setRows([]);
+			return;
+		}
+		setLoading(true);
+		try {
+			const res = await moderatorList<{ id: number; name: string }>(accessToken, RESOURCE, { take: 1000 });
+			setRows(res.records);
+		} catch {
+			message.error('Не удалось загрузить устройства');
+		} finally {
+			setLoading(false);
+		}
+	}, [accessToken]);
+
+	useEffect(() => {
+		void load();
+	}, [load]);
 
 	const columns: ColumnsType<DeviceRow> = [
-		{
-			dataIndex: 'id',
-			title: 'ID',
-			width: 100,
-		},
-		{
-			dataIndex: 'name',
-			title: 'Название',
-		},
+		{ dataIndex: 'id', title: 'ID', width: 100 },
+		{ dataIndex: 'name', title: 'Название' },
 		{
 			title: 'Действия',
-			width: 80,
+			width: 120,
 			render: (_, record) => (
 				<Flex gap={8}>
 					<Button
 						icon={<EditOutlined />}
-						onClick={() => handleEditButtonClick(record)}
+						onClick={() => {
+							setSelected(record);
+							setIsAddEditFormShown(true);
+						}}
 					/>
 					<Button
 						icon={<DeleteOutlined />}
 						danger
-						onClick={() => handleDeleteButtonClick(record)}
+						onClick={() => {
+							setDeleteTarget(record);
+							setIsDeleteModalShown(true);
+						}}
 					/>
 				</Flex>
 			),
 		},
 	];
 
-	const handleDeleteButtonClick = (device: DeviceRow) => {
-		setIsDeleteModalShown(true);
+	const onSave = async (form: DeviceForm) => {
+		if (!accessToken) {
+			return;
+		}
+		try {
+			if (selected) {
+				await moderatorPatch(accessToken, RESOURCE, selected.id, { name: form.name });
+			} else {
+				await moderatorCreate(accessToken, RESOURCE, { name: form.name });
+			}
+			message.success('Сохранено');
+			setIsAddEditFormShown(false);
+			setSelected(undefined);
+			await load();
+		} catch {
+			message.error('Ошибка сохранения');
+		}
 	};
 
-	const handleDeleteModalCancel = () => {
-		setIsDeleteModalShown(false);
-	};
-
-	const handleDeleteModalConfirm = () => {
-		setIsDeleteModalShown(true);
-	};
-
-	const handleAddButtonClick = () => {
-		setIsAddEditFormShown(true);
-	};
-
-	const handleEditButtonClick = (device: DeviceRow) => {
-		setIsAddEditFormShown(true);
-		setSelectedDevice(device);
-	};
-
-	const handleEditModalCancel = () => {
-		setIsAddEditFormShown(false);
-	};
-
-	const handleEditModalConfirm = (form: DeviceForm) => {
-		setIsAddEditFormShown(false);
+	const onDelete = async () => {
+		if (!accessToken || !deleteTarget) {
+			return;
+		}
+		try {
+			await moderatorDelete(accessToken, RESOURCE, deleteTarget.id);
+			message.success('Удалено');
+			setIsDeleteModalShown(false);
+			setDeleteTarget(undefined);
+			await load();
+		} catch {
+			message.error('Ошибка удаления');
+		}
 	};
 
 	return (
@@ -106,30 +111,35 @@ const Page = () => {
 		>
 			<Button
 				style={{ alignSelf: 'end' }}
-				onClick={handleAddButtonClick}
+				onClick={() => {
+					setSelected(undefined);
+					setIsAddEditFormShown(true);
+				}}
 				type="primary"
 			>
 				<PlusOutlined />
 				Добавить
 			</Button>
 			<Table
-				rowKey={(record) => record.id}
+				rowKey={(r) => r.id}
 				columns={columns}
-				dataSource={dataSource}
+				dataSource={rows}
+				loading={loading}
 				style={{ width: '100%' }}
 			/>
-
 			<ConfirmDeleteModal
 				open={isDeleteModalShown}
-				onCancel={handleDeleteModalCancel}
-				onConfirm={handleDeleteModalConfirm}
+				onCancel={() => setIsDeleteModalShown(false)}
+				onConfirm={() => void onDelete()}
 			/>
-
 			<AddEditDeviceModal
 				open={isAddEditFormShown}
-				onCancel={handleEditModalCancel}
-				onConfirm={handleEditModalConfirm}
-				selectedDevice={selectedDevice}
+				onCancel={() => {
+					setIsAddEditFormShown(false);
+					setSelected(undefined);
+				}}
+				onConfirm={(f) => void onSave(f)}
+				selectedDevice={selected}
 			/>
 		</Flex>
 	);

@@ -10,10 +10,12 @@ export interface IServiceCardProps {
 	imageSrc: string;
 	imageAlt: string;
 	price: number;
+	/** Переход на оформление заказа с предзаполнением по услуге каталога */
+	onOrderClick?: () => void;
 }
 
 export const ServiceCard = (props: IServiceCardProps) => {
-	const { imageAlt, imageSrc, name, price } = props;
+	const { imageAlt, imageSrc, name, onOrderClick, price } = props;
 
 	const [liked, setLiked] = useState<boolean>(false);
 
@@ -49,6 +51,7 @@ export const ServiceCard = (props: IServiceCardProps) => {
 						<Button
 							type="primary"
 							size="small"
+							onClick={() => onOrderClick?.()}
 						>
 							<ShoppingCartOutlined />
 							Заказать

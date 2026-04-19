@@ -19,6 +19,10 @@
 		"paths": {
 			"@libs/shared": ["../../libs/shared/src/index.ts"],
 			"@libs/shared/server": ["../../libs/shared/src/server.ts"],
+			"@libs/shared/theme-config": ["../../libs/shared/src/theme/view/appTheme.constant.ts"],
+			"@libs/shared/session-bootstrap": ["../../libs/shared/src/auth/service/sessionBootstrap.service.ts"],
+			"@libs/shared/auth-gateway": ["../../libs/shared/src/auth/repository/authGateway.repository.ts"],
+			"@libs/shared/auth-forms": ["../../libs/shared/src/auth/formTypes.public.ts"],
 			"@main-client/auth": ["./src/auth"]
 		},
 		"types": ["jest", "node"],

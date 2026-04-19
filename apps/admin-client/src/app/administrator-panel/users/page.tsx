@@ -1,90 +1,70 @@
 'use client';
 
-import { DeleteOutlined, EyeOutlined } from '@ant-design/icons';
-import { Button, Flex, Table } from 'antd';
+import { EyeOutlined } from '@ant-design/icons';
+import { Button, Flex, Table, message } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import { useState } from 'react';
-import { ConfirmDeleteModal } from '../../../flow';
+import { useCallback, useEffect, useState } from 'react';
 import { UserRow, UserForm } from '../../../users/model';
 import { AddEditUserModal } from '../../../users';
-import dayjs from 'dayjs';
-
-const dataSource: UserRow[] = Array.from({ length: 40 }, (_, i) => i).map((index) => ({
-	id: index,
-	fullname: `Иванов Иван Иванович ${index}`,
-	avatar: '/avatar.avif',
-	cover: '/cabinetCover.jpg',
-	deliveryPoints: [{ address: `ул. Пушкина, д. ${index + 1}`, creation_date: dayjs(), id: index }],
-	email: `example${index + 1}@mail.org`,
-	phone: `+7 (910) 864-72-22`,
-}));
+import { listAdminUsers } from '@libs/shared';
+import { useAuthStore } from '../../../auth/model/store';
 
 const Page = () => {
-	const [isAddEditFormShown, setIsAddEditFormShown] = useState<boolean>(false);
-	const [isDeleteModalShown, setIsDeleteModalShown] = useState<boolean>(false);
+	const accessToken = useAuthStore((s) => s.accessToken);
+	const [rows, setRows] = useState<UserRow[]>([]);
+	const [loading, setLoading] = useState(false);
+	const [isModalOpen, setIsModalOpen] = useState(false);
 	const [selectedUser, setSelectedUser] = useState<UserRow>();
 
+	const load = useCallback(async () => {
+		if (!accessToken) {
+			setRows([]);
+			return;
+		}
+		setLoading(true);
+		try {
+			const res = await listAdminUsers(accessToken, { take: 500 });
+			setRows(
+				res.records.map((u) => ({
+					id: u.id,
+					fullname: u.fullname ?? '—',
+					email: u.email,
+					avatar: u.avatar ?? '',
+					cover: u.cover ?? '',
+					phone: u.phone ?? '—',
+					deliveryPoints: [],
+				})),
+			);
+		} catch {
+			message.error('Не удалось загрузить пользователей');
+		} finally {
+			setLoading(false);
+		}
+	}, [accessToken]);
+
+	useEffect(() => {
+		void load();
+	}, [load]);
+
 	const columns: ColumnsType<UserRow> = [
-		{
-			dataIndex: 'id',
-			title: 'ID',
-			width: 100,
-		},
-		{
-			dataIndex: 'fullname',
-			title: 'Имя',
-		},
-		{
-			dataIndex: 'email',
-			title: 'Почта',
-		},
-		{
-			dataIndex: 'phone',
-			title: 'Номер телефона',
-		},
+		{ dataIndex: 'id', title: 'ID', width: 100 },
+		{ dataIndex: 'fullname', title: 'Имя' },
+		{ dataIndex: 'email', title: 'Почта' },
+		{ dataIndex: 'phone', title: 'Номер телефона' },
 		{
 			title: 'Действия',
 			width: 80,
 			render: (_, record) => (
-				<Flex gap={8}>
-					<Button
-						icon={<EyeOutlined />}
-						onClick={() => handleEditButtonClick(record)}
-					/>
-					<Button
-						icon={<DeleteOutlined />}
-						danger
-						onClick={() => handleDeleteButtonClick(record)}
-					/>
-				</Flex>
+				<Button
+					icon={<EyeOutlined />}
+					onClick={() => {
+						setSelectedUser(record);
+						setIsModalOpen(true);
+					}}
+				/>
 			),
 		},
 	];
-
-	const handleDeleteButtonClick = (user: UserRow) => {
-		setIsDeleteModalShown(true);
-	};
-
-	const handleDeleteModalCancel = () => {
-		setIsDeleteModalShown(false);
-	};
-
-	const handleDeleteModalConfirm = () => {
-		setIsDeleteModalShown(true);
-	};
-
-	const handleEditButtonClick = (user: UserRow) => {
-		setIsAddEditFormShown(true);
-		setSelectedUser(user);
-	};
-
-	const handleEditModalCancel = () => {
-		setIsAddEditFormShown(false);
-	};
-
-	const handleEditModalConfirm = (form: UserForm) => {
-		setIsAddEditFormShown(false);
-	};
 
 	return (
 		<Flex
@@ -95,20 +75,15 @@ const Page = () => {
 			<Table
 				rowKey={(record) => record.id}
 				columns={columns}
-				dataSource={dataSource}
+				dataSource={rows}
+				loading={loading}
 				style={{ width: '100%' }}
 			/>
 
-			<ConfirmDeleteModal
-				open={isDeleteModalShown}
-				onCancel={handleDeleteModalCancel}
-				onConfirm={handleDeleteModalConfirm}
-			/>
-
 			<AddEditUserModal
-				open={isAddEditFormShown}
-				onCancel={handleEditModalCancel}
-				onConfirm={handleEditModalConfirm}
+				open={isModalOpen}
+				onCancel={() => setIsModalOpen(false)}
+				onConfirm={(_form: UserForm) => setIsModalOpen(false)}
 				selectedUser={selectedUser}
 			/>
 		</Flex>

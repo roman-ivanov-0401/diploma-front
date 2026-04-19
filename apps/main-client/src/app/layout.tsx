@@ -5,12 +5,13 @@ import { AntdRegistry } from '@ant-design/nextjs-registry';
 import styles from './layout.module.scss';
 import './global.css';
 import { ConfigProvider, Layout } from 'antd';
-import { appTheme, appThemeDark } from '@libs/shared';
+import { appTheme, appThemeDark } from '@libs/shared/theme-config';
 
 import { MainFooter, MainHeader } from '../navigation';
 import { Content } from 'antd/es/layout/layout';
 import { useThemeStore } from '../theme';
 import { AuthSessionProvider } from '../auth/view/AuthSessionProvider';
+import { GatewayErrorNotificationsSetup } from '@libs/shared';
 
 import '@ant-design/v5-patch-for-react-19';
 import { usePathname } from 'next/navigation';
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 			>
 				<AntdRegistry>
 					<ConfigProvider theme={darkMode ? appThemeDark : appTheme}>
+						<GatewayErrorNotificationsSetup />
 						<AuthSessionProvider>
 							<Layout>
 								{!pathname.includes('auth') && <MainHeader />}

@@ -1,10 +1,6 @@
-import { Dayjs } from 'dayjs';
+import type { DeliveryPoint } from '@libs/shared';
 
-export interface DeliveryPoint {
-	id: number;
-	creation_date: Dayjs;
-	address: string;
-}
+export type { DeliveryPoint };
 
 export interface UserRow {
 	id: number;

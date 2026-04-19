@@ -8,9 +8,11 @@ import { AimOutlined, ClockCircleOutlined, MailOutlined, PhoneOutlined } from '@
 
 import styles from './index.module.scss';
 import { useRouter } from 'next/navigation';
+import { useAuthStore } from '../../../auth/model/store';
 
 export const MainFooter = () => {
 	const router = useRouter();
+	const accessToken = useAuthStore((s) => s.accessToken);
 
 	return (
 		<Flex
@@ -62,12 +64,14 @@ export const MainFooter = () => {
 					>
 						Галерея работ
 					</Link>
-					<Link
-						className={styles['link']}
-						onClick={() => router.push('/cabinet')}
-					>
-						Личный кабинет
-					</Link>
+					{accessToken ? (
+						<Link
+							className={styles['link']}
+							onClick={() => router.push('/cabinet')}
+						>
+							Личный кабинет
+						</Link>
+					) : null}
 					<Link
 						className={styles['link']}
 						onClick={() => router.push('/catalog')}

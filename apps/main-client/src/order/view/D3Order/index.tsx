@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, ColorPicker, Form, InputNumber, Select, Upload } from 'antd';
+import { Button, Card, ColorPicker, Form, FormInstance, InputNumber, Select, Upload } from 'antd';
 import styles from './index.module.scss';
 import { CSSProperties } from 'react';
 import Title from 'antd/es/typography/Title';
@@ -8,21 +8,33 @@ import FormItem from 'antd/es/form/FormItem';
 import { D3OrderForm } from '../../model/types/D3OrderForm.type';
 import TextArea from 'antd/es/input/TextArea';
 import { PlusOutlined } from '@ant-design/icons';
+import type { DefaultOptionType } from 'antd/es/select';
 
 export interface D3OrderProps {
 	style?: CSSProperties;
+	form?: FormInstance<D3OrderForm>;
+	materialOptions?: DefaultOptionType[];
+	fillTypeOptions?: DefaultOptionType[];
+	/** Заголовок карточки (несколько форм на странице заказа). */
+	cardTitle?: string;
 }
 
 export const D3Order = (props: D3OrderProps) => {
-	const { style } = props;
+	const { style, form: formProp, materialOptions = [], fillTypeOptions = [], cardTitle } = props;
+
+	const [innerForm] = Form.useForm<D3OrderForm>();
+	const form = formProp ?? innerForm;
 
 	return (
 		<Card
 			style={{ ...style }}
 			rootClassName={styles['container']}
 		>
-			<Title level={2}>Заказ на 3D-печать #123</Title>
-			<Form<D3OrderForm> labelCol={{ span: 5 }}>
+			<Title level={2}>{cardTitle ?? 'Заказ на 3D-печать'}</Title>
+			<Form<D3OrderForm>
+				form={form}
+				labelCol={{ span: 5 }}
+			>
 				<FormItem
 					label="Длина"
 					name="xSize"
@@ -51,7 +63,10 @@ export const D3Order = (props: D3OrderProps) => {
 					label="Материал"
 					name="materialId"
 				>
-					<Select />
+					<Select
+						allowClear
+						options={materialOptions}
+					/>
 				</FormItem>
 				<FormItem
 					name="layerThickness"
@@ -69,7 +84,10 @@ export const D3Order = (props: D3OrderProps) => {
 					name="fillType"
 					label="Тип заливки"
 				>
-					<Select />
+					<Select
+						allowClear
+						options={fillTypeOptions}
+					/>
 				</FormItem>
 				<FormItem
 					name="speed"
@@ -80,6 +98,11 @@ export const D3Order = (props: D3OrderProps) => {
 				<FormItem
 					name="color"
 					label="Цвет"
+					getValueFromEvent={(c) =>
+						c && typeof c === 'object' && 'toHexString' in c && typeof c.toHexString === 'function'
+							? (c as { toHexString: () => string }).toHexString()
+							: c
+					}
 				>
 					<ColorPicker showText={(color) => <span>({color.toHexString()})</span>} />
 				</FormItem>

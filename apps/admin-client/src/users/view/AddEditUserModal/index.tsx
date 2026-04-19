@@ -1,10 +1,12 @@
+'use client';
+
 import { Form, Input, Modal, Image, Flex, Card } from 'antd';
 import FormItem from 'antd/es/form/FormItem';
-import { DeliveryPoint, requiredRule } from '@libs/shared';
+import { DeliveryPoint, resolveGatewayAssetUrl } from '@libs/shared';
 import { UserForm, UserRow } from '../../model';
-import dayjs from 'dayjs';
 import { TruckOutlined } from '@ant-design/icons';
 import Text from 'antd/es/typography/Text';
+import { useEffect } from 'react';
 
 export interface AddEditUserModalProps {
 	open: boolean;
@@ -14,29 +16,41 @@ export interface AddEditUserModalProps {
 	onCancel: () => void;
 }
 
-const deliveryPoints: DeliveryPoint[] = Array.from({ length: 4 }, (_, i) => i).map((index) => ({
-	id: index,
-	address: `г. Москва, ул. Пушкина, д. ${index + 1}`,
-	date: dayjs(),
-}));
-
 export const AddEditUserModal = (props: AddEditUserModalProps) => {
-	const { onCancel, onConfirm, open } = props;
+	const { onCancel, onConfirm, open, selectedUser } = props;
+	const [form] = Form.useForm<UserForm>();
+
+	useEffect(() => {
+		if (open && selectedUser) {
+			form.setFieldsValue({
+				fullname: selectedUser.fullname,
+				email: selectedUser.email,
+				phone: selectedUser.phone,
+				avatar: selectedUser.avatar,
+				cover: selectedUser.cover,
+				deliveryPoints: selectedUser.deliveryPoints,
+			});
+		}
+	}, [open, selectedUser, form]);
+
+	const points: DeliveryPoint[] = selectedUser?.deliveryPoints ?? [];
 
 	return (
 		<Modal
 			open={open}
 			onCancel={onCancel}
+			onOk={() => form.submit()}
 			centered
 			title="Просмотр данных о пользователе"
 			width={900}
+			okText="Закрыть"
 		>
-			<Form
+			<Form<UserForm>
+				form={form}
 				onFinish={onConfirm}
 				labelCol={{ span: 5 }}
 			>
 				<FormItem
-					rules={[requiredRule]}
 					name="fullname"
 					label="ФИО"
 				>
@@ -46,7 +60,6 @@ export const AddEditUserModal = (props: AddEditUserModalProps) => {
 					/>
 				</FormItem>
 				<FormItem
-					rules={[requiredRule]}
 					name="email"
 					label="Почта"
 				>
@@ -56,7 +69,6 @@ export const AddEditUserModal = (props: AddEditUserModalProps) => {
 					/>
 				</FormItem>
 				<FormItem
-					rules={[requiredRule]}
 					name="phone"
 					label="Тел."
 				>
@@ -66,31 +78,28 @@ export const AddEditUserModal = (props: AddEditUserModalProps) => {
 					/>
 				</FormItem>
 				<FormItem
-					rules={[requiredRule]}
 					name="avatar"
 					label="Аватар"
 				>
 					<Image
 						width={64}
 						height={64}
-						src="/avatar.avif"
+						src={selectedUser?.avatar ? resolveGatewayAssetUrl(selectedUser.avatar) : '/avatar.avif'}
 						alt="avatar"
 					/>
 				</FormItem>
 				<FormItem
-					rules={[requiredRule]}
 					name="cover"
 					label="Обложка"
 				>
 					<Image
 						width={128}
 						height={64}
-						src="/cabinetCover.jpg"
-						alt="avatar"
+						src={selectedUser?.cover ? resolveGatewayAssetUrl(selectedUser.cover) : '/cabinetCover.jpg'}
+						alt="cover"
 					/>
 				</FormItem>
 				<FormItem
-					rules={[requiredRule]}
 					name="deliveryPoints"
 					label="Точки доставки"
 				>
@@ -98,7 +107,8 @@ export const AddEditUserModal = (props: AddEditUserModalProps) => {
 						gap={8}
 						vertical
 					>
-						{deliveryPoints.map(({ address, date, id }) => (
+						{points.length === 0 && <Text type="secondary">Нет данных о точках доставки</Text>}
+						{points.map(({ address, date, id }) => (
 							<Card
 								key={id}
 								styles={{ body: { padding: 8 } }}

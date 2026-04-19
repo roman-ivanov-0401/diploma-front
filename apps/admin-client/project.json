@@ -1,0 +1,11 @@
+{
+	"$schema": "../../node_modules/nx/schemas/project-schema.json",
+	"targets": {
+		"dev": {
+			"options": {
+				"command": "next dev --turbo -p 3001",
+				"cwd": "apps/admin-client"
+			}
+		}
+	}
+}

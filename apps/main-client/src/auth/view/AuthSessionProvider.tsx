@@ -2,7 +2,7 @@
 
 import { PropsWithChildren, useEffect } from 'react';
 import { useAuthStore } from '../model/store';
-import { runAuthSessionBootstrap } from '../core';
+import { runAuthSessionBootstrap } from '../runSessionBootstrap';
 
 export const AuthSessionProvider = (props: PropsWithChildren) => {
 	const { children } = props;

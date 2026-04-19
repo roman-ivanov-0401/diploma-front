@@ -1,19 +1,18 @@
 import { UploadFile } from 'antd';
 
 export interface D3OrderForm {
-	// Параметры модели
-	file: UploadFile;
+	file?: UploadFile;
 
-	xSize: number;
-	ySize: number;
-	zSize: number;
-	wallThickness: number;
+	xSize?: number;
+	ySize?: number;
+	zSize?: number;
+	wallThickness?: number;
 
-	// Параметры печати
-	materialId: number;
-	layerThickness: number;
-	fillingDensity: number;
-	fillType: number;
-	speed: number;
-	color: string;
+	materialId?: number;
+	layerThickness?: number;
+	fillingDensity?: number;
+	fillType?: number;
+	speed?: number;
+	color?: string;
+	description?: string;
 }

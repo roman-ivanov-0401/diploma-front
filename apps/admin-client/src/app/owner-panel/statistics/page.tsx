@@ -1,81 +1,111 @@
 'use client';
 
-import { Flex } from 'antd';
+import { Flex, Spin, Typography, message } from 'antd';
 import Title from 'antd/es/typography/Title';
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend } from 'chart.js';
-import { Line } from 'react-chartjs-2';
+import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Legend } from 'chart.js';
+import { Line, Bar } from 'react-chartjs-2';
+import { useEffect, useState } from 'react';
+import { fetchOwnerOrderStatistics } from '@libs/shared';
+import { useAuthStore } from '../../../auth/model/store';
 
-ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Legend);
-
-const labels = [
-	'Январь',
-	'Февраль',
-	'Март',
-	'Апрель',
-	'Май',
-	'Июнь',
-	'Июль',
-	'Август',
-	'Сентябрь',
-	'Октябрь',
-	'Ноябрь',
-	'Декабрь',
-];
-
-const data = {
-	labels,
-	datasets: [
-		{
-			label: 'Число заказов',
-			data: [120, 150, 90, 200, 180, 220, 170, 190, 210, 230, 250, 240],
-			borderColor: 'rgba(75, 192, 192, 1)',
-			backgroundColor: 'rgba(75, 192, 192, 0.2)',
-			tension: 0.3,
-		},
-	],
-};
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Tooltip, Legend);
 
 const options = {
 	responsive: true,
 };
 
-const moneyData = {
-	labels,
-	datasets: [
-		{
-			label: 'Выручка',
-			data: [30000, 25000, 12000, 40000, 52250, 47560, 49100, 51000, 48900, 54340, 52200, 53200],
-			borderColor: 'rgba(75, 192, 192, 1)',
-			backgroundColor: 'rgba(75, 192, 192, 0.2)',
-			tension: 0.3,
-		},
-	],
-};
-
 const Page = () => {
+	const accessToken = useAuthStore((s) => s.accessToken);
+	const [loading, setLoading] = useState(true);
+	const [totalOrders, setTotalOrders] = useState<number>(0);
+	const [seriesLabels, setSeriesLabels] = useState<string[]>([]);
+	const [seriesCounts, setSeriesCounts] = useState<number[]>([]);
+	const [statusLabels, setStatusLabels] = useState<string[]>([]);
+	const [statusCounts, setStatusCounts] = useState<number[]>([]);
+
+	useEffect(() => {
+		if (!accessToken) {
+			setLoading(false);
+			return;
+		}
+		let cancelled = false;
+		(async () => {
+			setLoading(true);
+			try {
+				const byMonth = await fetchOwnerOrderStatistics(accessToken, { groupBy: 'month' });
+				if (!cancelled) {
+					setTotalOrders(byMonth.totalOrders ?? 0);
+					setSeriesLabels(byMonth.series?.map((s) => s.period) ?? []);
+					setSeriesCounts(byMonth.series?.map((s) => s.count) ?? []);
+				}
+				const byStatus = await fetchOwnerOrderStatistics(accessToken, { groupBy: 'status' });
+				if (!cancelled) {
+					setStatusLabels(byStatus.byStatus?.map((b) => b.name) ?? []);
+					setStatusCounts(byStatus.byStatus?.map((b) => b.count) ?? []);
+				}
+			} catch {
+				if (!cancelled) {
+					message.error('Не удалось загрузить статистику (нужна роль владельца)');
+				}
+			} finally {
+				if (!cancelled) {
+					setLoading(false);
+				}
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	}, [accessToken]);
+
+	const lineData = {
+		labels: seriesLabels.length ? seriesLabels : ['Нет данных'],
+		datasets: [
+			{
+				label: 'Число заказов',
+				data: seriesCounts.length ? seriesCounts : [0],
+				borderColor: 'rgba(75, 192, 192, 1)',
+				backgroundColor: 'rgba(75, 192, 192, 0.2)',
+				tension: 0.3,
+			},
+		],
+	};
+
+	const barData = {
+		labels: statusLabels.length ? statusLabels : ['Нет данных'],
+		datasets: [
+			{
+				label: 'Заказы по статусам',
+				data: statusCounts.length ? statusCounts : [0],
+				backgroundColor: 'rgba(153, 102, 255, 0.5)',
+			},
+		],
+	};
+
 	return (
-		<Flex
-			style={{ width: '100%' }}
-			vertical
-			align="center"
-		>
-			<Title>Общее число заказов</Title>
-			<Line
-				data={data}
-				options={options}
-				style={{ maxWidth: 1000, maxHeight: 500 }}
-			/>
-			<Title>Статистика по выручке</Title>
-			<Line
-				data={moneyData}
-				options={options}
-				style={{ maxWidth: 1000, maxHeight: 500 }}
-			/>
-		</Flex>
+		<Spin spinning={loading}>
+			<Flex
+				style={{ width: '100%' }}
+				vertical
+				align="center"
+				gap={24}
+			>
+				<Typography.Paragraph>Всего заказов (по выборке): {totalOrders}</Typography.Paragraph>
+				<Title level={3}>Динамика заказов по периодам</Title>
+				<Line
+					data={lineData}
+					options={options}
+					style={{ maxWidth: 1000, maxHeight: 500 }}
+				/>
+				<Title level={3}>Распределение по статусам</Title>
+				<Bar
+					data={barData}
+					options={options}
+					style={{ maxWidth: 1000, maxHeight: 500 }}
+				/>
+			</Flex>
+		</Spin>
 	);
 };
-
-// Статистика по категориям
-// Статистика по материалам
 
 export default Page;

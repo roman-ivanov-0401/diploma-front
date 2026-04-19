@@ -1,118 +1,130 @@
 'use client';
 
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Flex, Table } from 'antd';
+import { Button, Flex, Table, message } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ConfirmDeleteModal } from '../../../flow';
-import { ServiceForm, ServiceRow } from '../../../services/model';
-import { AddEditServiceModal } from '../../../services';
-
-const dataSource: ServiceRow[] = Array.from({ length: 40 }, (_, i) => i).map((index) => ({
-	id: index,
-
-	type: index % 2 ? 'customization' : 'print',
-	attachments: [],
-	cover: '/service.jpg',
-	description: 'Lorem ipsum dolor sit amet consectetur adipisicing elit. Odit dolor iure amet nisi tenetur saepe',
-	name: `Услуга №${index + 1}`,
-
-	xSize: Math.round(Math.random() * 2000),
-	ySize: Math.round(Math.random() * 2000),
-	zSize: Math.round(Math.random() * 2000),
-	wallThickness: Math.round(Math.random() * 20),
-
-	materialId: index,
-	materialName: `Материал ${index + 1}`,
-	layerThickness: Math.round(Math.random() * 20),
-	fillingDensity: Math.round(Math.random() * 20),
-	fillType: index,
-	speed: Math.round(Math.random() * 60),
-	color: '#123123',
-
-	categoryId: 123,
-	categoryName: 'Категория' + index,
-	deviceId: 123,
-	deviceName: 'Устройство' + index,
-
-	file: { name: '123.obj', uid: '123' },
-
-	price: 123,
-}));
+import {
+	deleteModeratorService,
+	createModeratorService,
+	listServicesPublic,
+	patchModeratorService,
+	type ServiceDto,
+} from '@libs/shared';
+import { useAuthStore } from '../../../auth/model/store';
+import { ServiceEditGatewayModal, type ServiceGatewayFormValues } from '../../../services';
 
 const Page = () => {
-	const [isAddEditFormShown, setIsAddEditFormShown] = useState<boolean>(false);
-	const [isDeleteModalShown, setIsDeleteModalShown] = useState<boolean>(false);
-	const [selectedService, setSelectedService] = useState<ServiceRow>();
+	const accessToken = useAuthStore((s) => s.accessToken);
+	const [rows, setRows] = useState<ServiceDto[]>([]);
+	const [total, setTotal] = useState(0);
+	const [loading, setLoading] = useState(false);
+	const [modalOpen, setModalOpen] = useState(false);
+	const [selected, setSelected] = useState<ServiceDto | null>(null);
+	const [deleteTarget, setDeleteTarget] = useState<ServiceDto | null>(null);
+	const [deleteOpen, setDeleteOpen] = useState(false);
 
-	const columns: ColumnsType<ServiceRow> = [
+	const load = useCallback(async () => {
+		setLoading(true);
+		try {
+			const res = await listServicesPublic({ take: 500 }, accessToken || undefined);
+			setRows(res.records);
+			setTotal(res.total);
+		} catch {
+			message.error('Не удалось загрузить услуги');
+		} finally {
+			setLoading(false);
+		}
+	}, [accessToken]);
+
+	useEffect(() => {
+		void load();
+	}, [load]);
+
+	const columns: ColumnsType<ServiceDto> = [
+		{ dataIndex: 'id', title: 'ID', width: 80 },
+		{ dataIndex: 'name', title: 'Название' },
 		{
-			dataIndex: 'id',
-			title: 'ID',
-			width: 100,
-		},
-		{
-			title: 'Название',
-			dataIndex: 'name',
-		},
-		{
-			title: 'Категория',
-			dataIndex: 'categoryName',
-		},
-		{
-			title: 'Тип услуги',
-			render: (_, record) => (record.type === 'customization' ? 'Кастомизация' : '3D-печать'),
+			title: 'Тип',
+			render: (_, r) => (r.type === 'customization' ? 'Кастомизация' : '3D-печать'),
 		},
 		{
 			title: 'Цена',
-			render: (_, record) => `${record.price}₽`,
+			render: (_, r) => `${r.price}₽`,
 		},
 		{
 			title: 'Действия',
-			width: 80,
+			width: 120,
 			render: (_, record) => (
 				<Flex gap={8}>
 					<Button
 						icon={<EditOutlined />}
-						onClick={() => handleEditButtonClick(record)}
+						onClick={() => {
+							setSelected(record);
+							setModalOpen(true);
+						}}
 					/>
 					<Button
 						icon={<DeleteOutlined />}
 						danger
-						onClick={() => handleDeleteButtonClick(record)}
+						onClick={() => {
+							setDeleteTarget(record);
+							setDeleteOpen(true);
+						}}
 					/>
 				</Flex>
 			),
 		},
 	];
 
-	const handleDeleteButtonClick = (device: ServiceRow) => {
-		setIsDeleteModalShown(true);
+	const onSubmit = async (v: ServiceGatewayFormValues) => {
+		if (!accessToken) {
+			message.warning('Нужна авторизация модератора');
+			return;
+		}
+		try {
+			if (selected) {
+				await patchModeratorService(accessToken, selected.id, {
+					name: v.name,
+					price: v.price,
+					type: v.type,
+					file: v.file,
+					cover: v.cover,
+					...(v.file_ids != null ? { file_ids: v.file_ids } : {}),
+				});
+			} else {
+				await createModeratorService(accessToken, {
+					name: v.name,
+					price: v.price,
+					type: v.type,
+					file: v.file,
+					cover: v.cover,
+					...(v.file_ids != null && v.file_ids.length > 0 ? { file_ids: v.file_ids } : {}),
+				});
+			}
+			message.success('Сохранено');
+			setModalOpen(false);
+			setSelected(null);
+			await load();
+		} catch {
+			message.error('Ошибка сохранения');
+		}
 	};
 
-	const handleDeleteModalCancel = () => {
-		setIsDeleteModalShown(false);
-	};
-
-	const handleDeleteModalConfirm = () => {
-		setIsDeleteModalShown(true);
-	};
-
-	const handleAddButtonClick = () => {
-		setIsAddEditFormShown(true);
-	};
-
-	const handleEditButtonClick = (service: ServiceRow) => {
-		setIsAddEditFormShown(true);
-		setSelectedService(service);
-	};
-
-	const handleEditModalCancel = () => {
-		setIsAddEditFormShown(false);
-	};
-
-	const handleEditModalConfirm = (form: ServiceForm) => {
-		setIsAddEditFormShown(false);
+	const onDelete = async () => {
+		if (!accessToken || !deleteTarget) {
+			return;
+		}
+		try {
+			await deleteModeratorService(accessToken, deleteTarget.id);
+			message.success('Удалено');
+			setDeleteOpen(false);
+			setDeleteTarget(null);
+			await load();
+		} catch {
+			message.error('Ошибка удаления');
+		}
 	};
 
 	return (
@@ -123,30 +135,37 @@ const Page = () => {
 		>
 			<Button
 				style={{ alignSelf: 'end' }}
-				onClick={handleAddButtonClick}
 				type="primary"
+				onClick={() => {
+					setSelected(null);
+					setModalOpen(true);
+				}}
 			>
 				<PlusOutlined />
 				Добавить
 			</Button>
 			<Table
-				rowKey={(record) => record.id}
+				rowKey={(r) => r.id}
 				columns={columns}
-				dataSource={dataSource}
+				dataSource={rows}
+				loading={loading}
+				pagination={{ total, pageSize: 500, hideOnSinglePage: true }}
 				style={{ width: '100%' }}
 			/>
-
-			<ConfirmDeleteModal
-				open={isDeleteModalShown}
-				onCancel={handleDeleteModalCancel}
-				onConfirm={handleDeleteModalConfirm}
+			<ServiceEditGatewayModal
+				open={modalOpen}
+				initial={selected}
+				accessToken={accessToken}
+				onCancel={() => {
+					setModalOpen(false);
+					setSelected(null);
+				}}
+				onSubmit={(v) => void onSubmit(v)}
 			/>
-
-			<AddEditServiceModal
-				open={isAddEditFormShown}
-				onCancel={handleEditModalCancel}
-				onConfirm={handleEditModalConfirm}
-				selectedService={selectedService}
+			<ConfirmDeleteModal
+				open={deleteOpen}
+				onCancel={() => setDeleteOpen(false)}
+				onConfirm={() => void onDelete()}
 			/>
 		</Flex>
 	);

@@ -13,7 +13,7 @@ const dataSource: UserRow[] = Array.from({ length: 40 }, (_, i) => i).map((index
 	fullname: `Иванов Иван Иванович ${index}`,
 	avatar: '/avatar.avif',
 	cover: '/cabinetCover.jpg',
-	deliveryPoints: [{ address: `ул. Пушкина, д. ${index + 1}`, creation_date: dayjs(), id: index }],
+	deliveryPoints: [{ address: `ул. Пушкина, д. ${index + 1}`, date: dayjs(), id: index }],
 	email: `example${index + 1}@mail.org`,
 	phone: `+7 (910) 864-72-22`,
 }));

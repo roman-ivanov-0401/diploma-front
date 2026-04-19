@@ -1,108 +1,141 @@
 'use client';
 
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Flex, Table } from 'antd';
+import { Button, Flex, Table, message } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import { useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ConfirmDeleteModal } from '../../../flow';
-import { DeviceForm, DeviceRow } from '../../../devices/model';
 import { AddEditCategoryModal } from '../../../categories';
-import { CategoryRow } from '../../../categories/model';
+import { CategoryForm, CategoryRow } from '../../../categories/model';
+import {
+	moderatorCreate,
+	moderatorDelete,
+	moderatorList,
+	moderatorPatch,
+	type ModeratorResource,
+} from '@libs/shared';
+import { useAuthStore } from '../../../auth/model/store';
 
-function generateRandomString(length: number) {
-	const characters = '0123456789';
-	let result = '';
-	for (let i = 0; i < length; i++) {
-		result += characters.charAt(Math.floor(Math.random() * characters.length));
-	}
-	return Number(result);
-}
-
-const realNames = [
-	'FDM‑печать',
-	'Фотополимерная печать',
-	'Печать по готовой 3D‑модели',
-	'Сопровождение проекта',
-	'Полный цикл «под ключ»',
-	'Базовая обработка',
-	'Расширенная обработка',
-	'Презентационное оформление',
-	'Быстрая печать',
-	'Срочная печать',
-];
-
-const dataSource: CategoryRow[] = Array.from({ length: 40 }, (_, i) => i).map((index) => ({
-	id: generateRandomString(10),
-	name: realNames[index % realNames.length],
-	parent_category_id: 1,
-	parent_category_name: '3D-печать',
-}));
+const RESOURCE: ModeratorResource = 'categories';
 
 const Page = () => {
-	const [isAddEditFormShown, setIsAddEditFormShown] = useState<boolean>(false);
-	const [isDeleteModalShown, setIsDeleteModalShown] = useState<boolean>(false);
+	const accessToken = useAuthStore((s) => s.accessToken);
+
+	const [rows, setRows] = useState<CategoryRow[]>([]);
+	const [loading, setLoading] = useState(false);
+	const [isAddEditFormShown, setIsAddEditFormShown] = useState(false);
+	const [isDeleteModalShown, setIsDeleteModalShown] = useState(false);
 	const [selectedCategory, setSelectedCategory] = useState<CategoryRow>();
+	const [deleteTarget, setDeleteTarget] = useState<CategoryRow>();
+
+	const load = useCallback(async () => {
+		if (!accessToken) {
+			setRows([]);
+			return;
+		}
+		setLoading(true);
+		try {
+			const res = await moderatorList<{ id: number; name: string; parent_category_id: number | null }>(
+				accessToken,
+				RESOURCE,
+				{ take: 1000 },
+			);
+			const idToName = new Map(res.records.map((r) => [r.id, r.name]));
+			setRows(
+				res.records.map((r) => ({
+					id: r.id,
+					name: r.name,
+					parent_category_id: r.parent_category_id,
+					parent_category_name:
+						r.parent_category_id != null ? idToName.get(r.parent_category_id) ?? '—' : '—',
+				})),
+			);
+		} catch {
+			message.error('Не удалось загрузить категории');
+		} finally {
+			setLoading(false);
+		}
+	}, [accessToken]);
+
+	useEffect(() => {
+		void load();
+	}, [load]);
+
+	const parentOptions = useMemo(
+		() =>
+			rows
+				.filter((r) => !selectedCategory || r.id !== selectedCategory.id)
+				.map((r) => ({ value: r.id, label: r.name })),
+		[rows, selectedCategory],
+	);
 
 	const columns: ColumnsType<CategoryRow> = [
-		{
-			dataIndex: 'id',
-			title: 'ID',
-			width: 100,
-		},
-		{
-			dataIndex: 'name',
-			title: 'Название',
-		},
-		{
-			dataIndex: 'parent_category_name',
-			title: 'Родительская категория',
-		},
+		{ dataIndex: 'id', title: 'ID', width: 100 },
+		{ dataIndex: 'name', title: 'Название' },
+		{ dataIndex: 'parent_category_name', title: 'Родительская категория' },
 		{
 			title: 'Действия',
-			width: 80,
+			width: 120,
 			render: (_, record) => (
 				<Flex gap={8}>
 					<Button
 						icon={<EditOutlined />}
-						onClick={() => handleEditButtonClick(record)}
+						onClick={() => {
+							setSelectedCategory(record);
+							setIsAddEditFormShown(true);
+						}}
 					/>
 					<Button
 						icon={<DeleteOutlined />}
 						danger
-						onClick={() => handleDeleteButtonClick(record)}
+						onClick={() => {
+							setDeleteTarget(record);
+							setIsDeleteModalShown(true);
+						}}
 					/>
 				</Flex>
 			),
 		},
 	];
 
-	const handleDeleteButtonClick = (device: DeviceRow) => {
-		setIsDeleteModalShown(true);
+	const handleEditModalConfirm = async (form: CategoryForm) => {
+		if (!accessToken) {
+			return;
+		}
+		try {
+			if (selectedCategory) {
+				await moderatorPatch(accessToken, RESOURCE, selectedCategory.id, {
+					name: form.name,
+					parent_category_id: form.parent_category_id,
+				});
+			} else {
+				await moderatorCreate(accessToken, RESOURCE, {
+					name: form.name,
+					parent_category_id: form.parent_category_id,
+				});
+			}
+			message.success('Сохранено');
+			setIsAddEditFormShown(false);
+			setSelectedCategory(undefined);
+			await load();
+		} catch {
+			message.error('Ошибка сохранения');
+		}
 	};
 
-	const handleDeleteModalCancel = () => {
-		setIsDeleteModalShown(false);
-	};
-
-	const handleDeleteModalConfirm = () => {
-		setIsDeleteModalShown(true);
-	};
-
-	const handleAddButtonClick = () => {
-		setIsAddEditFormShown(true);
-	};
-
-	const handleEditButtonClick = (category: CategoryRow) => {
-		setIsAddEditFormShown(true);
-		setSelectedCategory(category);
-	};
-
-	const handleEditModalCancel = () => {
-		setIsAddEditFormShown(false);
-	};
-
-	const handleEditModalConfirm = (form: DeviceForm) => {
-		setIsAddEditFormShown(false);
+	const handleDeleteModalConfirm = async () => {
+		if (!accessToken || !deleteTarget) {
+			return;
+		}
+		try {
+			await moderatorDelete(accessToken, RESOURCE, deleteTarget.id);
+			message.success('Удалено');
+			setIsDeleteModalShown(false);
+			setDeleteTarget(undefined);
+			await load();
+		} catch {
+			message.error('Ошибка удаления');
+		}
 	};
 
 	return (
@@ -113,7 +146,10 @@ const Page = () => {
 		>
 			<Button
 				style={{ alignSelf: 'end' }}
-				onClick={handleAddButtonClick}
+				onClick={() => {
+					setSelectedCategory(undefined);
+					setIsAddEditFormShown(true);
+				}}
 				type="primary"
 			>
 				<PlusOutlined />
@@ -122,21 +158,26 @@ const Page = () => {
 			<Table
 				rowKey={(record) => record.id}
 				columns={columns}
-				dataSource={dataSource}
+				dataSource={rows}
+				loading={loading}
 				style={{ width: '100%' }}
 			/>
 
 			<ConfirmDeleteModal
 				open={isDeleteModalShown}
-				onCancel={handleDeleteModalCancel}
-				onConfirm={handleDeleteModalConfirm}
+				onCancel={() => setIsDeleteModalShown(false)}
+				onConfirm={() => void handleDeleteModalConfirm()}
 			/>
 
 			<AddEditCategoryModal
 				open={isAddEditFormShown}
-				onCancel={handleEditModalCancel}
-				onConfirm={handleEditModalConfirm}
+				onCancel={() => {
+					setIsAddEditFormShown(false);
+					setSelectedCategory(undefined);
+				}}
+				onConfirm={(f) => void handleEditModalConfirm(f)}
 				selectedCategory={selectedCategory}
+				parentOptions={parentOptions}
 			/>
 		</Flex>
 	);

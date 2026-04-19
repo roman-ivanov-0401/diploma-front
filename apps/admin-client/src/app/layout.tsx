@@ -7,9 +7,10 @@ import { Content } from 'antd/es/layout/layout';
 import { MainHeader } from '../navigation/view/Header';
 import { useThemeStore } from '../theme';
 import { AuthSessionProvider } from '../auth/view/AuthSessionProvider';
+import { GatewayErrorNotificationsSetup } from '@libs/shared';
 
 import styles from './layout.module.scss';
-import { appTheme, appThemeDark } from '@libs/shared';
+import { appTheme, appThemeDark } from '@libs/shared/theme-config';
 
 import ruRU from 'antd/locale/ru_RU';
 
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 						theme={darkMode ? appThemeDark : appTheme}
 						locale={ruRU}
 					>
+						<GatewayErrorNotificationsSetup />
 						<AuthSessionProvider>
 							<Layout>
 								{!hideChrome && <MainHeader />}

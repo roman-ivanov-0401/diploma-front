@@ -1,86 +1,70 @@
-import { Button, Card, Form, Select, Upload } from 'antd';
+'use client';
+
+import { Card, Form, FormInstance, Select } from 'antd';
 import styles from './index.module.scss';
 import { CSSProperties } from 'react';
-import FormItem from 'antd/es/form/FormItem';
-import { CustomizationForm } from '../../model/types/CustomizationForm.type';
+import type { CustomizationOrderFormValues } from '../../model/types/CustomizationOrderForm.type';
 import TextArea from 'antd/es/input/TextArea';
-import { DefaultOptionType } from 'antd/es/select';
-import { PlusOutlined } from '@ant-design/icons';
 import Title from 'antd/es/typography/Title';
+import type { DefaultOptionType } from 'antd/es/select';
 
 export interface CustomizationOrderProps {
 	style?: CSSProperties;
+	form: FormInstance<CustomizationOrderFormValues>;
+	categoryOptions: DefaultOptionType[];
+	deviceOptions: DefaultOptionType[];
+	/** Заголовок карточки при нескольких формах на странице. */
+	cardTitle?: string;
 }
 
-// category: string;
-// device: string;
-// attachments: UploadFile[];
-// description: string;
-
-const categories: DefaultOptionType[] = [
-	{
-		label: 'Гравировка',
-		value: 'Гравировка',
-	},
-	{
-		label: 'Покраска',
-		value: 'Покраска',
-	},
-];
-
-const options: DefaultOptionType[] = [
-	{
-		label: 'Airpods',
-		value: 'Airpods',
-	},
-	{
-		label: 'Ноутбук',
-		value: 'Ноутбук',
-	},
-	{
-		label: 'Наушники Sony',
-		value: 'Наушники Sony',
-	},
-];
-
 export const CustomizationOrder = (props: CustomizationOrderProps) => {
-	const { style } = props;
+	const { style, form, categoryOptions, deviceOptions, cardTitle } = props;
 
 	return (
 		<Card
 			rootClassName={styles['container']}
 			style={{ ...style }}
 		>
-			<Title level={2}>Заказ на кастомизацию устройства #123</Title>
-			<Form<CustomizationForm> labelCol={{ span: 6 }}>
-				<FormItem
-					name="category"
+			<Title level={2}>{cardTitle ?? 'Кастомизация устройства'}</Title>
+			<Form<CustomizationOrderFormValues>
+				form={form}
+				layout="vertical"
+			>
+				<Form.Item
+					name="categoryId"
 					label="Категория"
+					rules={[{ required: true, message: 'Выберите категорию' }]}
 				>
-					<Select options={categories} />
-				</FormItem>
-				<FormItem
-					name="device"
+					<Select
+						allowClear
+						showSearch
+						optionFilterProp="label"
+						placeholder="Категория"
+						options={categoryOptions}
+					/>
+				</Form.Item>
+				<Form.Item
+					name="deviceId"
 					label="Устройство"
+					rules={[{ required: true, message: 'Выберите устройство' }]}
 				>
-					<Select options={options} />
-				</FormItem>
-				<FormItem
-					name="attachments"
-					label="Приложения"
-				>
-					<Upload multiple>
-						<Button>
-							<PlusOutlined /> Прикрепить файлы
-						</Button>
-					</Upload>
-				</FormItem>
-				<FormItem
+					<Select
+						allowClear
+						showSearch
+						optionFilterProp="label"
+						placeholder="Устройство"
+						options={deviceOptions}
+					/>
+				</Form.Item>
+				<Form.Item
 					name="description"
 					label="Дополнительное описание"
 				>
-					<TextArea placeholder="Описание..." />
-				</FormItem>
+					<TextArea
+						rows={4}
+						placeholder="Опишите желаемую кастомизацию"
+					/>
+				</Form.Item>
 			</Form>
 		</Card>
 	);

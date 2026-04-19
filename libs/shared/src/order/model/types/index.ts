@@ -4,6 +4,8 @@ export interface Order {
 	id: number;
 	name: string;
 	cover: string;
+	/** Для галереи / каталога: есть ли у текущего пользователя в избранном. */
+	isInFavorite?: boolean;
 }
 
 export interface Service {

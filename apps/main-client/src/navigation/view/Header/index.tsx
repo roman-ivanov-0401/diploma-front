@@ -1,9 +1,10 @@
 'use client';
 
-import { LogoutOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
-import { Button, Flex, Menu, Image } from 'antd';
+import { LogoutOutlined, MenuOutlined, MoonOutlined, SunOutlined } from '@ant-design/icons';
+import { Button, Drawer, Flex, Image, Menu } from 'antd';
 import { Header } from 'antd/es/layout/layout';
 import { ItemType, MenuItemType } from 'antd/es/menu/interface';
+import { useCallback, useMemo, useState } from 'react';
 import styles from './index.module.scss';
 import darkStyles from './indexDark.module.scss';
 import { useThemeStore } from '../../../theme';
@@ -11,45 +12,68 @@ import { useThemeStore } from '../../../theme';
 import Logo from './logo.png';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '../../../auth/model/store';
-import { handleLogout } from '../../../auth/core';
+import { handleLogout } from '../../../auth/logoutHandler';
 
 export const MainHeader = () => {
-	// temp
 	const { darkMode, toggleDarkMode } = useThemeStore();
 
 	const router = useRouter();
 	const accessToken = useAuthStore((s) => s.accessToken);
+	const [drawerOpen, setDrawerOpen] = useState(false);
 
-	const menuItems: ItemType<MenuItemType>[] = [
-		{
-			key: 'gallery',
-			label: 'Галерея работ',
-			onClick: () => router.push('/gallery'),
-		},
-		{
-			key: 'catalog',
-			label: 'Каталог',
-			onClick: () => router.push('/catalog'),
-		},
-		{
-			key: 'cabinet',
-			label: 'Личный кабинет',
-			onClick: () => router.push('/cabinet'),
-		},
-		{
-			key: 'order',
-			label: 'Заказ',
-			onClick: () => router.push('/my-order'),
-		},
-	];
+	const closeDrawer = useCallback(() => setDrawerOpen(false), []);
+
+	const menuItems: ItemType<MenuItemType>[] = useMemo(
+		() => [
+			{
+				key: 'gallery',
+				label: 'Галерея работ',
+				onClick: () => {
+					closeDrawer();
+					router.push('/gallery');
+				},
+			},
+			{
+				key: 'catalog',
+				label: 'Каталог',
+				onClick: () => {
+					closeDrawer();
+					router.push('/catalog');
+				},
+			},
+			...(accessToken
+				? [
+						{
+							key: 'cabinet',
+							label: 'Личный кабинет',
+							onClick: () => {
+								closeDrawer();
+								router.push('/cabinet');
+							},
+						} satisfies MenuItemType,
+					]
+				: []),
+			{
+				key: 'order',
+				label: 'Заказ',
+				onClick: () => {
+					closeDrawer();
+					router.push('/my-order');
+				},
+			},
+		],
+		[accessToken, closeDrawer, router],
+	);
 
 	const finalStyles = darkMode ? darkStyles : styles;
+	const menuBg = darkMode ? '#000' : '#fff';
 
 	return (
 		<Header className={finalStyles['header']}>
 			<Flex
 				align="center"
 				justify="space-between"
+				className={finalStyles['headerRow']}
 			>
 				<Image
 					wrapperClassName={finalStyles['logo']}
@@ -64,19 +88,35 @@ export const MainHeader = () => {
 				<Flex
 					align="center"
 					gap={8}
+					className={finalStyles['headerActions']}
 				>
-					<Menu
-						mode="horizontal"
-						defaultSelectedKeys={['2']}
-						items={menuItems}
-						style={{ flex: 1, minWidth: 0, background: darkMode ? '#000' : '#fff' }}
-					/>
+					<div className={finalStyles['desktopNav']}>
+						<Menu
+							mode="horizontal"
+							defaultSelectedKeys={['2']}
+							items={menuItems}
+							style={{ flex: 1, minWidth: 0, background: menuBg, border: 'none' }}
+						/>
+						<Button
+							type="text"
+							shape="circle"
+							icon={darkMode ? <MoonOutlined /> : <SunOutlined />}
+							onClick={toggleDarkMode}
+							aria-label={darkMode ? 'Тёмная тема' : 'Светлая тема'}
+						/>
+					</div>
+
 					<Button
 						type="text"
 						shape="circle"
-						icon={darkMode ? <MoonOutlined /> : <SunOutlined />}
-						onClick={toggleDarkMode}
+						className={finalStyles['burgerToggle']}
+						icon={<MenuOutlined />}
+						onClick={() => setDrawerOpen(true)}
+						aria-label="Открыть меню"
+						aria-expanded={drawerOpen}
+						aria-controls="main-header-nav-drawer"
 					/>
+
 					{accessToken ? (
 						<Button
 							type="text"
@@ -95,6 +135,34 @@ export const MainHeader = () => {
 					)}
 				</Flex>
 			</Flex>
+
+			<Drawer
+				id="main-header-nav-drawer"
+				title="Навигация"
+				placement="right"
+				width={280}
+				onClose={closeDrawer}
+				open={drawerOpen}
+				styles={{ body: { paddingTop: 8 } }}
+			>
+				<Flex
+					vertical
+					gap={16}
+				>
+					<Menu
+						mode="vertical"
+						items={menuItems}
+						style={{ border: 'none', background: 'transparent' }}
+					/>
+					<Button
+						block
+						icon={darkMode ? <MoonOutlined /> : <SunOutlined />}
+						onClick={toggleDarkMode}
+					>
+						{darkMode ? 'Тёмная тема' : 'Светлая тема'}
+					</Button>
+				</Flex>
+			</Drawer>
 		</Header>
 	);
 };

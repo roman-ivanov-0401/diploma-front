@@ -1,6 +1,14 @@
 export * from './gateway/index';
+export { GatewayErrorNotificationsSetup } from './gateway/view/GatewayErrorNotificationsSetup';
 export * from './auth/index';
 export * from './search/index';
 export * from './order/index';
 export * from './theme/index';
 export * from './form';
+export * from './moderator/index';
+export * from './client-public/index';
+export * from './owner/index';
+export * from './services-gateway/index';
+export * from './orders-gateway/index';
+export * from './admin-users/index';
+export * from './user-profile/index';

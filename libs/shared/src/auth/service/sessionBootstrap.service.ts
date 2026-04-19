@@ -1,8 +1,5 @@
-import {
-	authGatewayGetMe,
-	authGatewayRefresh,
-	GatewayHttpError,
-} from '../repository/authGateway.repository';
+import { GatewayRequestError } from '../../gateway/gatewayClient';
+import { authGatewayGetMe, authGatewayRefresh } from '../repository/authGateway.repository';
 import type { MeUser } from '../model/types/MeUser.model';
 
 export type AuthSessionActions = {
@@ -25,10 +22,10 @@ export async function bootstrapAuthSession(actions: AuthSessionActions): Promise
 
 	let needsRefresh = false;
 	try {
-		actions.setUser(await authGatewayGetMe(token));
+		actions.setUser(await authGatewayGetMe(token, { notifyOnError: false }));
 		return;
 	} catch (e) {
-		if (e instanceof GatewayHttpError && e.status === 401) {
+		if (e instanceof GatewayRequestError && e.status === 401) {
 			needsRefresh = true;
 		} else {
 			actions.setUser(null);
@@ -41,9 +38,9 @@ export async function bootstrapAuthSession(actions: AuthSessionActions): Promise
 	}
 
 	try {
-		const next = await authGatewayRefresh(token);
+		const next = await authGatewayRefresh(token, { notifyOnError: false });
 		actions.setAccessToken(next);
-		actions.setUser(await authGatewayGetMe(next));
+		actions.setUser(await authGatewayGetMe(next, { notifyOnError: false }));
 	} catch {
 		actions.clearSession();
 	}

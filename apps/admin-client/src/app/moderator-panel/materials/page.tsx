@@ -1,90 +1,106 @@
 'use client';
 
 import { DeleteOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
-import { Button, Flex, Table } from 'antd';
+import { Button, Flex, Table, message } from 'antd';
 import { ColumnsType } from 'antd/es/table';
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { ConfirmDeleteModal } from '../../../flow';
 import { MaterialForm, MaterialRow } from '../../../materials/model';
 import { AddEditMaterialModal } from '../../../materials';
+import { moderatorCreate, moderatorDelete, moderatorList, moderatorPatch, type ModeratorResource } from '@libs/shared';
+import { useAuthStore } from '../../../auth/model/store';
 
-function generateRandomString(length: number) {
-	const characters = '0123456789';
-	let result = '';
-	for (let i = 0; i < length; i++) {
-		result += characters.charAt(Math.floor(Math.random() * characters.length));
-	}
-	return Number(result);
-}
-
-const realMaterials = ['PLA', 'ABS', 'PETG', 'TPU', 'SBS', 'HIPS', 'PVA', 'Nylon', 'FLEX', 'resin'];
-
-const dataSource: MaterialRow[] = Array.from({ length: 40 }, (_, i) => i).map((index) => ({
-	id: generateRandomString(10),
-	name: realMaterials[index % realMaterials.length],
-}));
+const RESOURCE: ModeratorResource = 'materials';
 
 const Page = () => {
-	const [isAddEditFormShown, setIsAddEditFormShown] = useState<boolean>(false);
-	const [isDeleteModalShown, setIsDeleteModalShown] = useState<boolean>(false);
-	const [selectedMaterial, setSelectedMaterial] = useState<MaterialRow>();
+	const accessToken = useAuthStore((s) => s.accessToken);
+	const [rows, setRows] = useState<MaterialRow[]>([]);
+	const [loading, setLoading] = useState(false);
+	const [isAddEditFormShown, setIsAddEditFormShown] = useState(false);
+	const [isDeleteModalShown, setIsDeleteModalShown] = useState(false);
+	const [selected, setSelected] = useState<MaterialRow>();
+	const [deleteTarget, setDeleteTarget] = useState<MaterialRow>();
+
+	const load = useCallback(async () => {
+		if (!accessToken) {
+			setRows([]);
+			return;
+		}
+		setLoading(true);
+		try {
+			const res = await moderatorList<{ id: number; name: string }>(accessToken, RESOURCE, { take: 1000 });
+			setRows(res.records);
+		} catch {
+			message.error('Не удалось загрузить материалы');
+		} finally {
+			setLoading(false);
+		}
+	}, [accessToken]);
+
+	useEffect(() => {
+		void load();
+	}, [load]);
 
 	const columns: ColumnsType<MaterialRow> = [
-		{
-			dataIndex: 'id',
-			title: 'ID',
-			width: 100,
-		},
-		{
-			dataIndex: 'name',
-			title: 'Название',
-		},
+		{ dataIndex: 'id', title: 'ID', width: 100 },
+		{ dataIndex: 'name', title: 'Название' },
 		{
 			title: 'Действия',
-			width: 80,
+			width: 120,
 			render: (_, record) => (
 				<Flex gap={8}>
 					<Button
 						icon={<EditOutlined />}
-						onClick={() => handleEditButtonClick(record)}
+						onClick={() => {
+							setSelected(record);
+							setIsAddEditFormShown(true);
+						}}
 					/>
 					<Button
 						icon={<DeleteOutlined />}
 						danger
-						onClick={() => handleDeleteButtonClick(record)}
+						onClick={() => {
+							setDeleteTarget(record);
+							setIsDeleteModalShown(true);
+						}}
 					/>
 				</Flex>
 			),
 		},
 	];
 
-	const handleDeleteButtonClick = (device: MaterialRow) => {
-		setIsDeleteModalShown(true);
+	const onSave = async (form: MaterialForm) => {
+		if (!accessToken) {
+			return;
+		}
+		try {
+			if (selected) {
+				await moderatorPatch(accessToken, RESOURCE, selected.id, { name: form.name });
+			} else {
+				await moderatorCreate(accessToken, RESOURCE, { name: form.name });
+			}
+			message.success('Сохранено');
+			setIsAddEditFormShown(false);
+			setSelected(undefined);
+			await load();
+		} catch {
+			message.error('Ошибка сохранения');
+		}
 	};
 
-	const handleDeleteModalCancel = () => {
-		setIsDeleteModalShown(false);
-	};
-
-	const handleDeleteModalConfirm = () => {
-		setIsDeleteModalShown(true);
-	};
-
-	const handleAddButtonClick = () => {
-		setIsAddEditFormShown(true);
-	};
-
-	const handleEditButtonClick = (device: MaterialRow) => {
-		setIsAddEditFormShown(true);
-		setSelectedMaterial(device);
-	};
-
-	const handleEditModalCancel = () => {
-		setIsAddEditFormShown(false);
-	};
-
-	const handleEditModalConfirm = (form: MaterialForm) => {
-		setIsAddEditFormShown(false);
+	const onDelete = async () => {
+		if (!accessToken || !deleteTarget) {
+			return;
+		}
+		try {
+			await moderatorDelete(accessToken, RESOURCE, deleteTarget.id);
+			message.success('Удалено');
+			setIsDeleteModalShown(false);
+			setDeleteTarget(undefined);
+			await load();
+		} catch {
+			message.error('Ошибка удаления');
+		}
 	};
 
 	return (
@@ -95,30 +111,35 @@ const Page = () => {
 		>
 			<Button
 				style={{ alignSelf: 'end' }}
-				onClick={handleAddButtonClick}
+				onClick={() => {
+					setSelected(undefined);
+					setIsAddEditFormShown(true);
+				}}
 				type="primary"
 			>
 				<PlusOutlined />
 				Добавить
 			</Button>
 			<Table
-				rowKey={(record) => record.id}
+				rowKey={(r) => r.id}
 				columns={columns}
-				dataSource={dataSource}
+				dataSource={rows}
+				loading={loading}
 				style={{ width: '100%' }}
 			/>
-
 			<ConfirmDeleteModal
 				open={isDeleteModalShown}
-				onCancel={handleDeleteModalCancel}
-				onConfirm={handleDeleteModalConfirm}
+				onCancel={() => setIsDeleteModalShown(false)}
+				onConfirm={() => void onDelete()}
 			/>
-
 			<AddEditMaterialModal
 				open={isAddEditFormShown}
-				onCancel={handleEditModalCancel}
-				onConfirm={handleEditModalConfirm}
-				selectedMaterial={selectedMaterial}
+				onCancel={() => {
+					setIsAddEditFormShown(false);
+					setSelected(undefined);
+				}}
+				onConfirm={(f) => void onSave(f)}
+				selectedMaterial={selected}
 			/>
 		</Flex>
 	);

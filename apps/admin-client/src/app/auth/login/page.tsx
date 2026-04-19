@@ -1,8 +1,9 @@
 'use client';
 
-import { AuthWidgetLoginForm, LoginForm } from '@libs/shared';
+import type { LoginForm } from '@libs/shared/auth-forms';
+import { AuthWidgetLoginForm } from '@libs/shared';
 import { useRouter } from 'next/navigation';
-import { handleAdminLoginFormSubmit } from '../../../auth/core';
+import { handleAdminLoginFormSubmit } from '../../../auth/adminLoginHandler';
 
 const AdminLoginPage = () => {
 	const router = useRouter();

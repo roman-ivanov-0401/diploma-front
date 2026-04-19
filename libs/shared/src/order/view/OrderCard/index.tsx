@@ -11,15 +11,35 @@ export interface IOrderViewProps {
 	src: string;
 	name: string;
 	isDark: boolean;
+	/** Состояние «в избранном» с сервера (при переданном `onFavoriteClick`). */
+	isInFavorite?: boolean;
+	/** Клик по «Нравится»: вызов API избранного; `stopPropagation` выполняется внутри. */
+	onFavoriteClick?: () => void | Promise<void>;
+	favoriteLoading?: boolean;
+	/** Скрыть кнопку «Заказать» (если не нужна отдельная кнопка перехода в магазин). */
+	hideShoppingButton?: boolean;
+	/** Галерея: «Заказ на основе этой работы» — переход на оформление с предзаполнением (вызывать с `router.push`). */
+	onOrderFromGallery?: () => void;
 }
 
 const SHOPPING_BUTTON = 'Заказать';
 const LIKE_BUTTON = 'Нравится';
 
 export const OrderCard = (props: IOrderViewProps) => {
-	const { name, src, isDark } = props;
+	const {
+		favoriteLoading,
+		hideShoppingButton,
+		isInFavorite,
+		name,
+		onFavoriteClick,
+		onOrderFromGallery,
+		src,
+		isDark,
+	} = props;
 
-	const [liked, setLiked] = useState<boolean>(false);
+	const controlledFavorite = onFavoriteClick != null;
+	const [localLiked, setLocalLiked] = useState(false);
+	const liked = controlledFavorite ? Boolean(isInFavorite) : localLiked;
 
 	return (
 		<Card
@@ -34,13 +54,34 @@ export const OrderCard = (props: IOrderViewProps) => {
 					gap={8}
 					className={styles['order-card__actions']}
 				>
-					<Tooltip title={SHOPPING_BUTTON}>
-						<Button icon={<ShoppingOutlined />} />
-					</Tooltip>
+					{onOrderFromGallery ? (
+						<Tooltip title="Оформить заказ на основе этой работы">
+							<Button
+								type="primary"
+								icon={<ShoppingOutlined />}
+								onClick={(e) => {
+									e.stopPropagation();
+									onOrderFromGallery();
+								}}
+							/>
+						</Tooltip>
+					) : !hideShoppingButton ? (
+						<Tooltip title={SHOPPING_BUTTON}>
+							<Button icon={<ShoppingOutlined />} />
+						</Tooltip>
+					) : null}
 					<Tooltip title={LIKE_BUTTON}>
 						<Button
+							loading={Boolean(favoriteLoading)}
 							icon={liked ? <LikeFilled /> : <LikeOutlined />}
-							onClick={() => setLiked((prev) => !prev)}
+							onClick={(e) => {
+								e.stopPropagation();
+								if (controlledFavorite) {
+									void onFavoriteClick();
+								} else {
+									setLocalLiked((prev) => !prev);
+								}
+							}}
 						/>
 					</Tooltip>
 				</Flex>

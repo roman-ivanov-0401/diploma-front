@@ -1,17 +1,15 @@
-import { gatewayUrl } from '../../gateway/gatewayClient';
+import { emitGatewayRequestFailure, gatewayUrl } from '../../gateway/gatewayClient';
 import type { LoginForm } from '../authWidget/model/types/LoginForm.model';
 import type { RegisterForm } from '../authWidget/model/types/RegisterForm.model';
 import type { MeUser } from '../model/types/MeUser.model';
 
-export class GatewayHttpError extends Error {
-	constructor(
-		public readonly status: number,
-		message: string,
-	) {
-		super(message);
-		this.name = 'GatewayHttpError';
-	}
-}
+export type AuthGatewayCallOptions = {
+	/**
+	 * Когда `false`, ошибка всё равно выбрасывается, но глобальный notifier не вызывается.
+	 * @default true
+	 */
+	notifyOnError?: boolean;
+};
 
 function normalizeAccessTokenBody(text: string): string {
 	const t = text.trim();
@@ -25,15 +23,8 @@ function normalizeAccessTokenBody(text: string): string {
 	return t;
 }
 
-async function readErrorBody(res: Response): Promise<string> {
-	try {
-		return await res.text();
-	} catch {
-		return res.statusText;
-	}
-}
-
-export async function authGatewayLogin(body: LoginForm): Promise<string> {
+export async function authGatewayLogin(body: LoginForm, opts?: AuthGatewayCallOptions): Promise<string> {
+	const notifyOnError = opts?.notifyOnError !== false;
 	const res = await fetch(gatewayUrl('/auth/login'), {
 		method: 'POST',
 		credentials: 'include',
@@ -43,13 +34,15 @@ export async function authGatewayLogin(body: LoginForm): Promise<string> {
 		},
 		body: JSON.stringify(body),
 	});
+	const text = await res.text();
 	if (!res.ok) {
-		throw new GatewayHttpError(res.status, await readErrorBody(res));
+		emitGatewayRequestFailure(res.status, text, notifyOnError);
 	}
-	return normalizeAccessTokenBody(await res.text());
+	return normalizeAccessTokenBody(text);
 }
 
-export async function authGatewayRegister(body: RegisterForm): Promise<string> {
+export async function authGatewayRegister(body: RegisterForm, opts?: AuthGatewayCallOptions): Promise<string> {
+	const notifyOnError = opts?.notifyOnError !== false;
 	const res = await fetch(gatewayUrl('/auth/register'), {
 		method: 'POST',
 		credentials: 'include',
@@ -59,13 +52,15 @@ export async function authGatewayRegister(body: RegisterForm): Promise<string> {
 		},
 		body: JSON.stringify(body),
 	});
+	const text = await res.text();
 	if (!res.ok) {
-		throw new GatewayHttpError(res.status, await readErrorBody(res));
+		emitGatewayRequestFailure(res.status, text, notifyOnError);
 	}
-	return normalizeAccessTokenBody(await res.text());
+	return normalizeAccessTokenBody(text);
 }
 
-export async function authGatewayRefresh(accessToken: string): Promise<string> {
+export async function authGatewayRefresh(accessToken: string, opts?: AuthGatewayCallOptions): Promise<string> {
+	const notifyOnError = opts?.notifyOnError !== false;
 	const res = await fetch(gatewayUrl('/auth/refresh'), {
 		method: 'PATCH',
 		credentials: 'include',
@@ -73,13 +68,15 @@ export async function authGatewayRefresh(accessToken: string): Promise<string> {
 			Authorization: `Bearer ${accessToken}`,
 		},
 	});
+	const text = await res.text();
 	if (!res.ok) {
-		throw new GatewayHttpError(res.status, await readErrorBody(res));
+		emitGatewayRequestFailure(res.status, text, notifyOnError);
 	}
-	return normalizeAccessTokenBody(await res.text());
+	return normalizeAccessTokenBody(text);
 }
 
-export async function authGatewayLogout(accessToken: string): Promise<void> {
+export async function authGatewayLogout(accessToken: string, opts?: AuthGatewayCallOptions): Promise<void> {
+	const notifyOnError = opts?.notifyOnError !== false;
 	const res = await fetch(gatewayUrl('/auth/logout'), {
 		method: 'PATCH',
 		credentials: 'include',
@@ -88,11 +85,13 @@ export async function authGatewayLogout(accessToken: string): Promise<void> {
 		},
 	});
 	if (!res.ok) {
-		throw new GatewayHttpError(res.status, await readErrorBody(res));
+		const text = await res.text();
+		emitGatewayRequestFailure(res.status, text, notifyOnError);
 	}
 }
 
-export async function authGatewayGetMe(accessToken: string): Promise<MeUser> {
+export async function authGatewayGetMe(accessToken: string, opts?: AuthGatewayCallOptions): Promise<MeUser> {
+	const notifyOnError = opts?.notifyOnError !== false;
 	const res = await fetch(gatewayUrl('/users/me'), {
 		method: 'GET',
 		credentials: 'include',
@@ -101,8 +100,9 @@ export async function authGatewayGetMe(accessToken: string): Promise<MeUser> {
 			Authorization: `Bearer ${accessToken}`,
 		},
 	});
+	const text = await res.text();
 	if (!res.ok) {
-		throw new GatewayHttpError(res.status, await readErrorBody(res));
+		emitGatewayRequestFailure(res.status, text, notifyOnError);
 	}
-	return (await res.json()) as MeUser;
+	return JSON.parse(text) as MeUser;
 }
